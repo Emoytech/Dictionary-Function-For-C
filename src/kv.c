@@ -47,7 +47,7 @@ int kv_put(kv_t *db, const char *key, const char *value){
 
     size_t idx = hash(key, db -> capacity);
 
-    for (int i =0; i < db -> capacity - 1; i++){
+    for (size_t i = 0; i < db->capacity; i++){
         size_t real_idx = (idx + i) % db -> capacity;
         kv_entry_t *entry = &db -> entries[real_idx];
         //the key is already set, updating
@@ -81,7 +81,34 @@ int kv_put(kv_t *db, const char *key, const char *value){
 }
 
 
-char *kv_get(kv_t *db, const char *key);
+/*
+ * fn kv_get
+ * params:
+ * - db: a pointer to the db
+ * - key: a pointer to the key value
+ * returns the value for the key, or NULL if the key is not found
+ */
+
+char *kv_get(kv_t *db, const char *key){
+    if (!db || !key) return NULL;
+
+    size_t idx = hash(key, db->capacity);
+
+    for (size_t i = 0; i < db->capacity; i++){
+        size_t real_idx = (idx + i) % db->capacity;
+
+        kv_entry_t *entry = &db->entries[real_idx];
+
+        if (entry->key == NULL){
+            return NULL;
+        }
+
+        if (entry->key != TOMBSTONE && strcmp(entry->key, key) == 0){
+            return entry->value;
+        }
+    }
+    return NULL;
+}
 
 
 int   kv_delete(kv_t *db, const char *key);
